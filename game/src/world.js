@@ -63,11 +63,11 @@ export function terrainColour(x, z, h, slope) {
     const cell = hash2(Math.floor(x / 190), Math.floor(z / 190));
     return FIELD_COLOURS[Math.floor(cell * FIELD_COLOURS.length)];
   }
-  if (h > 355) return '#eef3f6';                     // snow caps
-  if (h > 270 || slope > 0.85) return '#7d7a72';     // bare rock
-  if (h > 190) return '#4d6b45';                     // high pine forest
-  if (h > 95) return '#55794a';                      // lower forest
-  return '#6d9a52';                                  // meadow
+  if (h > 355) return '#d9e6f0';                     // snow caps
+  if (h > 270 || slope > 0.85) return '#666c70';     // bare rock
+  if (h > 190) return '#3d5c3c';                     // high pine forest
+  if (h > 95) return '#4a6e42';                      // lower forest
+  return '#63914c';                                  // meadow
 }
 
 // Deterministic scatter: pines on the slopes, houses in the village,

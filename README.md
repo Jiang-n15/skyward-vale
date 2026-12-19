@@ -4,9 +4,13 @@
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/Jiang-n15/skyward-vale/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![reward](https://make.fun/badge/best-flight-game-20261219-1200/Jiang-n15/skyward-vale/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
-Skyward Vale — Aurora Courier is an original offline flight game: thread eight
-glowing sky rings over a river valley in chase or cockpit view, manage throttle,
-fuel and hull, then land the cargo at Vale Field for a graded touchdown.
+Skyward Vale — Aurora Courier is an original offline 3D flight game: thread
+eight glowing sky rings over a dawn river valley in chase or cockpit view,
+manage throttle, fuel and hull, then land the cargo at Vale Field for a graded
+touchdown. The renderer is hand-written WebGL2 — lit heightfield terrain with
+patchwork fields, instanced pine forest and villages, a modelled twin-prop
+courier with spinning props and nav lights, fog, clouds and a marked runway —
+with no engine, no libraries and no network requests.
 
 ## Run it
 

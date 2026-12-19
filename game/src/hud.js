@@ -4,7 +4,7 @@
 
 import { RINGS, WORLD, KEYS_HELP } from './config.js';
 import { headingDegrees, altitudeFeet, nextObjective } from './physics.js';
-import { project } from './render.js';
+import { project } from './gl.js';
 import { riverCentreX } from './world.js';
 
 const INK = '#eaf6ff';

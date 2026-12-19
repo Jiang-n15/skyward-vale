@@ -1,17 +1,20 @@
 // Skyward Vale — Aurora Courier.
-// A complete original flight game: chase and cockpit cameras over a
-// river valley, eight sky rings, fuel and hull management, and a graded
-// landing. Runs offline from static files; keyboard and mouse.
+// A complete original 3D flight game: chase and cockpit cameras over a
+// river valley at dawn, eight sky rings, fuel and hull management, and
+// a graded landing. Hand-written WebGL2, no engine or libraries; runs
+// offline from static files; keyboard and mouse.
 
 import { newSortie, stepFlight, say } from './physics.js';
-import { makeCamera, drawSky, drawClouds, drawTerrain, drawRunway, drawScatter, drawRings, drawContrails, drawAircraft } from './render.js';
+import { makeCamera, makeRenderer } from './gl.js';
 import { drawHud, drawPanel, drawTitle, drawDebrief } from './hud.js';
 import { makeInput } from './input.js';
 import { makeAudio } from './audio.js';
 import { RINGS } from './config.js';
 
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay');
+const ctx = overlay.getContext('2d');
+const renderer = makeRenderer(canvas);
 const status = document.getElementById('status');
 const audio = makeAudio();
 let state = newSortie();
@@ -23,6 +26,8 @@ function resize() {
   const dpr = Math.min(2, devicePixelRatio || 1);
   canvas.width = Math.round(innerWidth * dpr);
   canvas.height = Math.round(innerHeight * dpr);
+  overlay.width = canvas.width;
+  overlay.height = canvas.height;
 }
 addEventListener('resize', resize);
 resize();
@@ -35,7 +40,7 @@ if (shot) setupShot(shot);
 function setupShot(name) {
   state.mode = 'flying';
   if (name === 'cover') {
-    Object.assign(state, { x: -95, y: 272, z: -2260, heading: 0.03, pitch: 0.03, roll: -0.14, speed: 146, throttle: 0.78, score: 0, ring: 0, time: 6 });
+    Object.assign(state, { x: -120, y: 300, z: -2320, heading: 0.05, pitch: 0.02, roll: -0.16, speed: 146, throttle: 0.78, score: 0, ring: 0, time: 6 });
     say(state, 'Ring 1 · River Bend ahead');
   } else if (name === 'cockpit') {
     cockpit = true;
@@ -43,7 +48,7 @@ function setupShot(name) {
     say(state, 'Pine Shelf ring clear  +1,340');
   } else if (name === 'landing') {
     dawn = 0.9;
-    Object.assign(state, { x: -185, y: 158, z: 2620, heading: 0.09, pitch: -0.04, roll: 0.06, speed: 96, throttle: 0.34, score: 11850, ring: 8, ringsHit: 8, fuel: 46, gear: true, flaps: true, time: 168 });
+    Object.assign(state, { x: -38, y: 138, z: 2520, heading: 0.035, pitch: -0.045, roll: 0.05, speed: 96, throttle: 0.34, score: 11850, ring: 8, ringsHit: 8, fuel: 46, gear: true, flaps: true, time: 168 });
     say(state, 'Vale Field · gear down, cleared to land');
   } else if (name === 'valley') {
     Object.assign(state, { x: -520, y: 430, z: 980, heading: 0.42, pitch: -0.02, roll: 0.44, speed: 171, throttle: 0.9, score: 7300, ring: 5, ringsHit: 5, fuel: 63, time: 121 });
@@ -67,7 +72,7 @@ function startSortie() {
   status.textContent = 'Sortie started. Fly through the rings and land at Vale Field.';
 }
 
-const input = makeInput(canvas, {
+const input = makeInput(overlay, {
   click() {
     audio.start();
     if (state.mode === 'title' || state.mode === 'landed' || state.mode === 'crashed') startSortie();
@@ -134,22 +139,10 @@ function frame(nowMs) {
   }
 
   const cam = makeCamera(state, w, h, cockpit);
-  if (state.shake > 0) {
-    cam.x += (Math.random() - 0.5) * state.shake * 3;
-    cam.y += (Math.random() - 0.5) * state.shake * 3;
-  }
-  drawSky(ctx, state, w, h, dawn);
-  drawClouds(ctx, cam, state);
-  drawTerrain(ctx, cam, state, dawn);
-  drawRunway(ctx, cam, state);
-  drawScatter(ctx, cam, state);
-  drawRings(ctx, cam, state);
-  if (!cockpit) {
-    drawContrails(ctx, cam, state);
-    drawAircraft(ctx, state, w, h);
-  } else {
-    drawCockpitFrame(w, h);
-  }
+  if (renderer) renderer.draw(state, cam, dawn, cockpit);
+  ctx.clearRect(0, 0, w, h);
+  drawVignette(w, h);
+  if (cockpit) drawCockpitFrame(w, h);
   drawPanel(ctx, state, w, h, cockpit);
   drawHud(ctx, state, cam, w, h, cockpit);
   if (state.mode === 'title') drawTitle(ctx, state, w, h);
@@ -162,6 +155,16 @@ function frame(nowMs) {
     ctx.textAlign = 'center';
     ctx.fillText('PAUSED — press P to resume', w / 2, h / 2);
   }
+}
+
+// Soft photographic vignette over the 3D scene.
+function drawVignette(w, h) {
+  const grad = ctx.createRadialGradient(
+    w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.78);
+  grad.addColorStop(0, 'rgba(4,10,20,0)');
+  grad.addColorStop(1, 'rgba(4,10,20,0.34)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
 }
 
 // Cockpit pillars, glareshield and the nose ahead of the glass.
